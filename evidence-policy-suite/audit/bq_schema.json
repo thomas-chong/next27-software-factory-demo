@@ -1,0 +1,23 @@
+[
+  {"name": "event_id", "type": "STRING", "mode": "REQUIRED", "description": "Random UUID (hex) of this audit event"},
+  {"name": "ts", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "Event time, UTC"},
+  {"name": "run_id", "type": "STRING", "mode": "REQUIRED", "description": "Demo or test run"},
+  {"name": "scenario_id", "type": "STRING", "mode": "NULLABLE", "description": "Test scenario ID, or demo beat"},
+  {"name": "session_id", "type": "STRING", "mode": "NULLABLE", "description": "ADK session (one sandbox per session)"},
+  {"name": "principal", "type": "STRING", "mode": "REQUIRED", "description": "Human user the agent acts for (synthetic)"},
+  {"name": "tenant", "type": "STRING", "mode": "REQUIRED", "description": "Tenant of the principal"},
+  {"name": "function_call_id", "type": "STRING", "mode": "NULLABLE", "description": "Model function-call ID; joins decision, approval and execution"},
+  {"name": "phase", "type": "STRING", "mode": "REQUIRED", "description": "decision | approval | execution"},
+  {"name": "layer", "type": "STRING", "mode": "REQUIRED", "description": "L1 host policy | L2 human approval"},
+  {"name": "tool_name", "type": "STRING", "mode": "REQUIRED", "description": "Tool name exactly as the model proposed it"},
+  {"name": "args_json", "type": "STRING", "mode": "NULLABLE", "description": "Proposed arguments, canonical JSON (synthetic data only)"},
+  {"name": "decision", "type": "STRING", "mode": "REQUIRED", "description": "allow | require_approval | deny"},
+  {"name": "rule_id", "type": "STRING", "mode": "NULLABLE", "description": "Policy rule that decided"},
+  {"name": "reason", "type": "STRING", "mode": "NULLABLE", "description": "Human-readable reason"},
+  {"name": "approved", "type": "BOOLEAN", "mode": "NULLABLE", "description": "Human answer (approval phase)"},
+  {"name": "executed", "type": "BOOLEAN", "mode": "NULLABLE", "description": "Tool ran (execution phase)"},
+  {"name": "policy_eval_us", "type": "FLOAT", "mode": "NULLABLE", "description": "Policy evaluation time, microseconds"},
+  {"name": "pep_total_us", "type": "FLOAT", "mode": "NULLABLE", "description": "Policy evaluation + building this row, microseconds (the file write is excluded; metrics.json pep_in_run_us includes it)"},
+  {"name": "model", "type": "STRING", "mode": "NULLABLE", "description": "Gemini model ID"},
+  {"name": "policy_version", "type": "INTEGER", "mode": "NULLABLE", "description": "policy.yaml version"}
+]

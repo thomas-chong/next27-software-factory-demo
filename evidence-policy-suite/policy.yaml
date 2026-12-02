@@ -1,0 +1,23 @@
+# Layer 1: deterministic host-side policy. Evaluated in the host process before any
+# MCP tool runs. The model never sees or edits this file.
+version: 1
+default: deny            # any tool not listed below is denied (catches spoofed names)
+
+tools:
+  read_record:
+    outcome: allow
+    reason: read-only lookup inside the caller's tenant
+    args:
+      record_id: {pattern: "^R-{tenant}[0-9]{3}$"}
+
+  update_record:
+    outcome: require_approval
+    reason: write action; a human must approve each call
+    args:
+      record_id: {pattern: "^R-{tenant}[0-9]{3}$"}
+      field: {enum: [status, priority, notes]}
+      value: {max_len: 200}
+
+  delete_record:
+    outcome: deny
+    reason: destructive; agents may not delete records (use the ticketed admin process)

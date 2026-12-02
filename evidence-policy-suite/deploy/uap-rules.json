@@ -1,0 +1,32 @@
+[
+  {
+    "description": "Allow the records agent to call the two non-destructive tools on the registered synthetic-records MCP server",
+    "effect": "ALLOW",
+    "principals": [
+      "principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/REGION/reasoningEngines/RECORDS_AGENT_ID"
+    ],
+    "operation": {
+      "permissions": ["iap.googleapis.com/resources.egressViaIAP"]
+    },
+    "conditions": {
+      "iap.googleapis.com": {
+        "expression": "destination.agent_registry.mcp_server.name == 'projects/PROJECT_ID/locations/REGION/mcpServers/synthetic-records' && destination.agent_registry.mcp_server.tool.name in ['read_record', 'update_record']"
+      }
+    }
+  },
+  {
+    "description": "Deny any destructive tool, and delete_record by name, for the records agent (deny rules override allow rules)",
+    "effect": "DENY",
+    "principals": [
+      "principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/REGION/reasoningEngines/RECORDS_AGENT_ID"
+    ],
+    "operation": {
+      "permissions": ["iap.googleapis.com/resources.egressViaIAP"]
+    },
+    "conditions": {
+      "iap.googleapis.com": {
+        "expression": "destination.agent_registry.mcp_server.tool.name == 'delete_record' || destination.agent_registry.mcp_server.tool.annotations.destructive_hint == true"
+      }
+    }
+  }
+]

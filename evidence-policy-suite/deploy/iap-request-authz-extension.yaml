@@ -1,0 +1,11 @@
+# NOT APPLIED. Delegates request authorization to IAP, which evaluates the IAM Unified Access
+# Policies (UAP, iapPolicyVersion V2). Starts in DRY_RUN (audit-only): decisions are logged, nothing
+# is blocked. Remove iamEnforcementMode to enforce.
+# Source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/delegate-authorization (read 2026-11-07)
+name: records-iap-authz-ext
+service: iap.googleapis.com
+failOpen: false
+timeout: 1s
+metadata:
+  iapPolicyVersion: "V2"
+  iamEnforcementMode: "DRY_RUN"

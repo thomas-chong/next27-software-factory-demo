@@ -1,0 +1,17 @@
+{
+ "evaluate_only": {
+  "n": 20000,
+  "p50": 0.91,
+  "p95": 1.3,
+  "p99": 1.34
+ },
+ "evaluate_plus_audit_write": {
+  "n": 5000,
+  "p50": 14.61,
+  "p95": 17.46,
+  "p99": 21.7
+ },
+ "unit": "microseconds",
+ "python": "3.13.14",
+ "machine": "aarch64"
+}

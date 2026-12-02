@@ -1,0 +1,10 @@
+# NOT APPLIED. Agent Gateway in agent egress mode for MCP traffic, scoped to one Agent Registry.
+# Pattern from: https://knowledge.workspace.google.com/admin/generative-ai/gemini-enterprise/set-up-agent-gateway-for-workspace-mcp-ingress
+# and https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway (read 2026-11-07)
+name: records-agent-gateway
+protocols:
+  - MCP
+googleManaged:
+  governedAccessPath: AGENT_TO_ANYWHERE
+registries:
+  - //agentregistry.googleapis.com/projects/PROJECT_ID/locations/global

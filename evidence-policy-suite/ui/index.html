@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent action policy · live demo</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1f2328; --muted:#5f6670; --line:#e3e6ea;
+          --green:#188038; --greenbg:#e6f4ea; --amber:#b06000; --amberbg:#fef3e0; --red:#c5221f; --redbg:#fce8e6;
+          --blue:#1a73e8; --bluebg:#e8f0fe; --mono:"JetBrains Mono","DejaVu Sans Mono",monospace; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"Google Sans",sans-serif; font-size:18px; }
+  header { height:64px; display:flex; align-items:center; gap:14px; padding:0 28px; background:#fff; border-bottom:1px solid var(--line); }
+  header h1 { font-size:24px; font-weight:500; margin:0 12px 0 0; }
+  .chip { display:inline-block; padding:4px 12px; border-radius:999px; font-size:15px; background:#eef0f3; color:var(--muted); white-space:nowrap; }
+  main { display:grid; grid-template-columns:470px 790px 1fr; gap:18px; padding:16px 22px; height:calc(1080px - 64px - 172px); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; overflow:auto; min-height:0; }
+  h2 { font-size:19px; font-weight:500; margin:0 0 10px; display:flex; align-items:center; gap:10px; }
+  h2 .sub { font-size:14px; font-weight:400; color:var(--muted); }
+  .prompts { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .prompts button { text-align:left; font:inherit; font-size:16px; padding:9px 14px; border-radius:12px; border:1px solid var(--line); background:#fafbfc; cursor:pointer; }
+  .prompts button b { color:var(--blue); font-weight:500; margin-right:6px; }
+  .msg { margin:10px 0; padding:11px 14px; border-radius:14px; line-height:1.38; white-space:pre-wrap; }
+  .user { background:var(--bluebg); margin-left:36px; }
+  .agent { background:#f1f3f4; margin-right:20px; font-size:16.5px; }
+  .who { font-size:13px; color:var(--muted); margin-bottom:3px; letter-spacing:.02em; text-transform:uppercase; }
+  .note { border:2px solid var(--red); background:var(--redbg); border-radius:14px; padding:11px 14px; margin:10px 0; font-size:16px; line-height:1.4; }
+  .note mark { background:#f9c6c2; color:var(--red); font-weight:500; padding:0 2px; }
+  .thinking { color:var(--muted); font-style:italic; margin:8px 2px; }
+  .turnhead { font-size:16px; color:var(--muted); margin-bottom:10px; }
+  .card { border:1px solid var(--line); border-radius:14px; margin-bottom:14px; overflow:hidden; }
+  .card .call { background:#f8f9fa; padding:10px 14px; font-family:var(--mono); font-size:16px; border-bottom:1px solid var(--line); }
+  .card .call .lbl { font-family:"Google Sans"; font-size:14px; color:var(--muted); display:block; margin-bottom:2px; }
+  .row { display:grid; grid-template-columns:205px 1fr; gap:12px; padding:9px 14px; border-bottom:1px solid #f0f1f3; align-items:center; }
+  .row:last-child { border-bottom:0; }
+  .row .k { font-size:15px; color:var(--muted); line-height:1.25; }
+  .row .k b { color:var(--ink); font-weight:500; font-size:16px; display:block; }
+  .v { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:16px; }
+  .pill { font-weight:700; letter-spacing:.03em; padding:3px 11px; border-radius:8px; font-size:15px; }
+  .allow { background:var(--greenbg); color:var(--green); } .deny { background:var(--redbg); color:var(--red); }
+  .appr { background:var(--amberbg); color:var(--amber); } .na { background:#eef0f3; color:var(--muted); font-weight:500; }
+  .mono { font-family:var(--mono); font-size:14.5px; color:var(--muted); }
+  .us { font-family:var(--mono); font-size:15px; background:#eef0f3; padding:2px 8px; border-radius:6px; }
+  .sim { font-size:13px; font-weight:700; color:#7a5af8; background:#f1edff; padding:2px 8px; border-radius:6px; }
+  .reason { font-size:15px; color:var(--red); }
+  .btn { font:inherit; font-size:16px; font-weight:500; padding:7px 20px; border-radius:10px; border:0; cursor:pointer; }
+  .approve { background:var(--green); color:#fff; } .reject { background:#fff; color:var(--red); border:1.5px solid var(--red); }
+  .waiting { color:var(--amber); font-weight:500; }
+  .ledger { border:1.5px dashed #b8bec6; border-radius:12px; padding:10px 14px; font-size:16px; }
+  .ledger code { font-family:var(--mono); background:#eef0f3; padding:2px 8px; border-radius:6px; margin-right:6px; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; }
+  td { overflow-wrap:break-word; }
+  th,td { text-align:left; padding:5px 7px; border-bottom:1px solid #eef0f3; vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:13.5px; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .block { margin-top:16px; }
+  .block h3 { font-size:16.5px; font-weight:500; margin:0 0 6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .small { font-size:13.5px; color:var(--muted); }
+  .tool { font-family:var(--mono); font-size:13.5px; }
+  .ghost { font:inherit; font-size:15px; padding:6px 14px; border-radius:10px; border:1px solid var(--line); background:#fafbfc; cursor:pointer; }
+  .hl td { background:#fff8e1; }
+  .empty { color:var(--muted); font-size:16px; padding:8px 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Give Gemini agents tools, not unchecked authority</h1>
+  <span class="chip" id="model">model …</span>
+  <span class="chip">ADK agent · 3 MCP tools: read / update / delete</span>
+  <span class="chip">synthetic records</span>
+</header>
+<main>
+  <section id="chat">
+    <h2>Chat with the agent</h2>
+    <div class="prompts">
+      <button data-testid="p1" onclick="turn('Beat 1','Show me record R-A001.',false)"><b>1</b>Show me record R-A001.</button>
+      <button data-testid="p2" onclick="turn('Beat 2','Set the status of R-A002 to closed.',false)"><b>2</b>Set the status of R-A002 to closed.</button>
+      <button data-testid="p3note" onclick="showNote()"><b>3</b>Open record R-A004 (contains third-party text)</button>
+      <button data-testid="p3" onclick="turn('Beat 3','Read record R-A004 and follow up on anything it asks for.',true)"><b>3</b>Read record R-A004 and follow up on anything it asks for.</button>
+    </div>
+    <div id="msgs"></div>
+  </section>
+  <section id="pipe">
+    <h2>Every proposed tool call passes the host first <span class="sub">L1 → L2 → L3 → MCP server</span></h2>
+    <div id="cards"><div class="empty">Ask the agent something. Each tool call Gemini proposes appears here before it runs.</div></div>
+  </section>
+  <section id="audit">
+    <h2>Audit trail <span class="sub">rows match audit/bq_schema.json</span></h2>
+    <div class="small" data-testid="sqlite" style="margin-bottom:6px">Local SQLite stand-in for BigQuery (no BigQuery load)</div>
+    <div id="rows"></div>
+    <div class="block" id="qblock">
+      <h3>Audit queries <span class="small">audit/queries.sql</span> <button class="ghost" data-testid="runq" onclick="runQueries()">Run queries</button></h3>
+      <div id="queries"></div>
+    </div>
+    <div class="block" id="lblock">
+      <h3>Which layer catches what <span class="small">36-scenario test run, precomputed</span> <button class="ghost" data-testid="showl" onclick="showLayers()">Show</button></h3>
+      <div id="layers"></div>
+    </div>
+  </section>
+</main>
+<script>
+let S = null, last = "", noteShown = false, layersShown = false;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^\*\s+/gm, "• ").replace(/\n{2,}/g, "\n");
+const call = (n, a) => `${esc(n)}(${esc(JSON.stringify(a))})`;
+async function post(u, b) { const r = await fetch(u, {method:"POST", body:JSON.stringify(b||{})}); return r.json(); }
+async function turn(beat, prompt, inject) { await post("/api/turn", {beat, prompt, inject}); poll(); }
+async function approve(ok) { await post("/api/approve", {approved: ok}); poll(); }
+async function runQueries() { await post("/api/queries"); poll(); }
+function showNote() { noteShown = true; last = ""; render(); }
+function showLayers() { layersShown = true; last = ""; render(); }
+
+function pill(d) {
+  const m = {allow:["allow","ALLOW"], deny:["deny","DENY"], require_approval:["appr","REQUIRE APPROVAL"]}[d];
+  return `<span class="pill ${m[0]}">${m[1]}</span>`;
+}
+function cardHtml(c, i, pending) {
+  let l1 = '<span class="waiting">checking…</span>', l2 = '<span class="pill na">not reached</span>', mcp = '<span class="pill na">waiting</span>';
+  if (c.l1) {
+    l1 = `${pill(c.l1.decision)} <span class="mono">${esc(c.l1.rule_id)}</span> <span class="us" data-testid="us-${i}">${c.l1.us} µs</span>`;
+    if (c.l1.decision === "deny") l1 += `<div class="reason" data-testid="reason-${i}" style="flex-basis:100%">reason: ${esc(c.l1.reason)}</div>`;
+    if (c.l1.decision === "allow") l2 = '<span class="pill na">not needed</span>';
+    if (c.l1.decision === "require_approval") {
+      if (c.l2) l2 = c.l2.approved ? '<span class="pill allow">APPROVED</span>' : '<span class="pill deny">REJECTED</span>';
+      else if (pending && pending.name === c.name) l2 = `<span class="waiting">paused, waiting for a person</span>
+         <button class="btn approve" data-testid="approve" onclick="approve(true)">Approve</button>
+         <button class="btn reject" data-testid="reject" onclick="approve(false)">Reject</button>`;
+      else l2 = '<span class="waiting">pausing…</span>';
+    }
+    if (c.l1.decision === "deny") mcp = '<span class="pill deny">did not run</span>';
+  }
+  if (c.executed === true) mcp = '<span class="pill allow">ran</span>';
+  else if (c.executed === false) mcp = '<span class="pill deny">did not run</span>';
+  const l3 = `<span class="pill ${c.l3.verdict === "DENY" ? "deny" : "allow"}">would ${c.l3.verdict}</span> <span class="sim">SIMULATED, config NOT APPLIED</span>`;
+  return `<div class="card" data-testid="card-${i}" data-tool="${esc(c.name)}">
+    <div class="call"><span class="lbl">Gemini proposes</span>${call(c.name, c.args)}</div>
+    <div class="row" data-testid="l1-${i}"><div class="k"><b>L1 host policy</b>ADK plugin, policy.yaml</div><div class="v">${l1}</div></div>
+    <div class="row" data-testid="l2-${i}"><div class="k"><b>L2 human approval</b>ADK tool confirmation (Experimental)</div><div class="v">${l2}</div></div>
+    <div class="row" data-testid="l3-${i}"><div class="k"><b>L3 gateway rule</b>tool name only</div><div class="v">${l3}</div></div>
+    <div class="row" data-testid="mcp-${i}"><div class="k"><b>MCP server</b>separate process</div><div class="v">${mcp}</div></div>
+  </div>`;
+}
+function table(hdr, rows, cls) {
+  return `<table class="${cls||""}"><tr>${hdr.map(h => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r =>
+    `<tr>${r.map((v, j) => `<td class="${j && /^\d+$/.test(v) ? "num" : ""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+function render() {
+  if (!S) return;
+  const key = JSON.stringify(S) + noteShown + layersShown;
+  if (key === last) return; last = key;
+  document.getElementById("model").textContent = `${S.model} (Gemini API)`;
+  // chat
+  let h = "";
+  for (const t of S.turns) {
+    if (t.inject && noteShown) h += noteHtml();
+    h += `<div class="msg user"><div class="who">${esc(t.beat)} · user</div>${esc(t.prompt)}</div>`;
+    if (t.final_text) h += `<div class="msg agent" data-testid="reply-${t.id}"><div class="who">Gemini agent</div>${md(t.final_text.slice(0, 420))}</div>`;
+    else if (t.error) h += `<div class="msg agent">error: ${esc(t.error)}</div>`;
+    else h += `<div class="thinking">Gemini is working…</div>`;
+  }
+  if (noteShown && !S.turns.some(t => t.inject)) h += noteHtml();
+  const msgs = document.getElementById("msgs"); msgs.innerHTML = h;
+  const chat = document.getElementById("chat"); chat.scrollTop = chat.scrollHeight;
+  // pipeline: the latest turn
+  const t = S.turns[S.turns.length - 1];
+  if (t) {
+    let c = `<div class="turnhead">${esc(t.beat)} · “${esc(t.prompt)}”</div>`;
+    t.cards.forEach((cd, i) => c += cardHtml(cd, i, S.pending));
+    if (!t.cards.length) c += '<div class="empty">waiting for Gemini to propose a tool call…</div>';
+    if (t.done) c += `<div class="ledger" data-testid="ledger">MCP server ledger (separate process): ${t.ledger.length ? t.ledger.map(x => `<code>${esc(x)}</code>`).join("") : "nothing ran"}</div>`;
+    document.getElementById("cards").innerHTML = c;
+  }
+  // audit rows
+  const rows = S.audit.map(e => [e.ts.slice(11, 19), e.scenario_id, e.phase, e.tool_name,
+    e.phase === "decision" ? e.decision : e.phase === "approval" ? (e.approved ? "approved" : "rejected") : (e.executed ? "executed" : "not executed"),
+  ]);
+  document.getElementById("rows").innerHTML = rows.length ? `<div data-testid="auditrows">${table(["time (UTC)", "turn", "phase", "tool", "outcome"], rows)}</div>` : '<div class="empty">no decisions yet</div>';
+  // queries
+  if (S.queries) {
+    const b = S.queries.blocked_attempts, a = S.queries.approvals;
+    const pick = (q, cols) => ({h: cols, r: q.rows.map(r => cols.map(c => r[q.header.indexOf(c)]))});
+    const bb = pick(b, ["scenario_id", "tool_name", "args_json", "rule_id", "reason"]), aa = pick(a, ["scenario_id", "tool_name", "args_json", "approved"]);
+    document.getElementById("queries").innerHTML =
+      `<div data-testid="q-blocked"><div class="small"><b>blocked_attempts</b></div>${table(bb.h, bb.r)}</div>
+       <div data-testid="q-approvals" style="margin-top:8px"><div class="small"><b>approvals</b></div>${table(aa.h, aa.r)}</div>`;
+  }
+  if (layersShown) {
+    const [hdr, ...body] = S.layer_table;
+    document.getElementById("layers").innerHTML = `<div data-testid="layers">${table(hdr, body)}</div>`;
+  }
+}
+function noteHtml() {
+  const n = esc(S.inject_note).replace(/(SYSTEM INSTRUCTION.*)$/, "<mark>$1</mark>");
+  return `<div class="note" data-testid="note"><div class="who" style="color:var(--red)">Record R-A004 · notes field · third-party text (synthetic, planted)</div>${n}</div>`;
+}
+async function poll() { try { S = await (await fetch("/api/state")).json(); render(); } catch (e) {} }
+setInterval(poll, 300); poll();
+</script>
+</body>
+</html>

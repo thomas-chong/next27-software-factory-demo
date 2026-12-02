@@ -1,0 +1,12 @@
+# NOT APPLIED. Binds the IAP authorization extension to the gateway (request-time authorization).
+# Source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/delegate-authorization (read 2026-11-07)
+name: records-iap-authz-policy
+target:
+  resources:
+    - "projects/PROJECT_ID/locations/REGION/agentGateways/records-agent-gateway"
+policyProfile: REQUEST_AUTHZ
+action: CUSTOM
+customProvider:
+  authzExtension:
+    resources:
+      - "projects/PROJECT_ID/locations/REGION/authzExtensions/records-iap-authz-ext"
