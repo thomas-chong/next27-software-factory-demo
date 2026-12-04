@@ -1,6 +1,6 @@
-# Scale a software factory without losing release control
+# Give your coding agent a sandbox, not your release keys
 
-Demo code for a Google Cloud Next '27 lightning-talk proposal. The talk follows one change as a software factory grows:
+Demo code for a Google Cloud Next '27 lightning-talk proposal. The talk maps a complete software factory on Google Cloud, then zooms into release control. It follows one change as the factory grows:
 
 | Stage | What breaks | Smallest useful control |
 |---|---|---|
@@ -11,7 +11,7 @@ Demo code for a Google Cloud Next '27 lightning-talk proposal. The talk follows 
 ## What is in this repo
 
 - **Release-gate fixture (repo root).** This is the live stage demo. It is a local synthetic fixture: the same preview action is allowed for one mock target and denied for another, and a mock release waits until a simulated reviewer approves the exact build and target. Python 3.10+, standard library only. Google Cloud services are mapped in the reference design, not called by the fixture.
-- **[`evidence-policy-suite/`](evidence-policy-suite/).** An earlier, separate synthetic suite with Gemini and ADK. Host policy plus simulated human review stopped 18 of 18 unsafe calls: 17 host-policy denials and 1 simulated rejection. Its oracle shares the policy's threat model. It does not measure deployment safety, delivery speed, or enforcement by Cloud Run, IAM or Model Armor.
+- **[`evidence-policy-suite/`](evidence-policy-suite/).** An earlier, separate synthetic suite with Gemini and ADK, kept for history. It checks that host policy plus simulated human review denies or holds the unsafe tool calls in its fixed set. It has no count of safe calls wrongly blocked, so it is not a safety score, and its oracle shares the policy's threat model. It does not measure deployment safety, delivery speed, or enforcement by Cloud Run, IAM or Model Armor.
 
 ```bash
 make test   # fixture tests

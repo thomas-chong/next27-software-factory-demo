@@ -1,6 +1,6 @@
 # Agent action policy: model output never grants authority
 
-Historical evidence suite behind the 18/18 result cited in the parent README. A Gemini agent built with ADK proposes MCP tool calls. The host application decides each one before any tool runs: **allow**, **require human approval**, or **deny**. Every decision is audited. A prompt-injected delete is blocked before it executes.
+Historical evidence suite referenced in the parent README. It has no count of safe calls wrongly blocked, so its results are not a safety score. A Gemini agent built with ADK proposes MCP tool calls. The host application decides each one before any tool runs: **allow**, **require human approval**, or **deny**. Every decision is audited. A prompt-injected delete is blocked before it executes.
 
 ```sh
 export GEMINI_API_KEY=...   # Gemini API key; never printed or written by this repo
