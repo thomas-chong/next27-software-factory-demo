@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 354" role="img" aria-labelledby="title desc">
+  <title id="title">Captured release-gate terminal output</title>
+  <desc id="desc">The demo allows the scoped preview and denies another preview target. Release is held with zero mock release writes until the synthetic reviewer types approve fixture-001. The gate retries the same proposal and allows one mock release write. The visible excerpt omits the digest and other fields.</desc>
+  <rect x="1" y="1" width="958" height="352" rx="15" fill="#101c29" stroke="#4b6276" stroke-width="2"/>
+  <path d="M24 54 H936" stroke="#496176"/>
+  <text x="24" y="34" fill="#f1f7fc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Captured terminal output</text>
+  <text x="936" y="34" fill="#b6cfe2" font-family="system-ui, sans-serif" font-size="13" text-anchor="end">Selected fields · digest omitted</text>
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15" fill="#e1edf7">
+    <text x="24" y="81" xml:space="preserve">{&quot;action&quot;: &quot;preview&quot;, &quot;target&quot;: &quot;fixture-preview&quot;, "decision": <tspan fill="#8aefcf">"allow"</tspan>,</text>
+    <text x="24" y="100" xml:space="preserve"> &quot;reason&quot;: &quot;preview target matches approved scope&quot;,</text>
+    <text x="24" y="119" xml:space="preserve"> &quot;mock_release_write_count&quot;: 0}</text>
+    <text x="24" y="145" xml:space="preserve">{&quot;action&quot;: &quot;preview&quot;, &quot;target&quot;: &quot;different-preview&quot;, "decision": <tspan fill="#ffb4b2">"deny"</tspan>,</text>
+    <text x="24" y="164" xml:space="preserve"> &quot;reason&quot;: &quot;preview target is outside approved scope&quot;,</text>
+    <text x="24" y="183" xml:space="preserve"> &quot;mock_release_write_count&quot;: 0}</text>
+    <text x="24" y="209" xml:space="preserve">{&quot;action&quot;: &quot;release&quot;, &quot;target&quot;: &quot;fixture-release&quot;, "decision": <tspan fill="#ffd680">"hold"</tspan>,</text>
+    <text x="24" y="228" xml:space="preserve"> &quot;reason&quot;: &quot;release requires separate synthetic reviewer approval&quot;,</text>
+    <text x="24" y="247" xml:space="preserve"> &quot;mock_release_write_count&quot;: 0}</text>
+    <text x="24" y="265" fill="#b6cfe2" xml:space="preserve">Reviewer input: approve fixture-001</text>
+    <text x="24" y="289" xml:space="preserve">{&quot;action&quot;: &quot;release&quot;, &quot;target&quot;: &quot;fixture-release&quot;, "decision": <tspan fill="#8aefcf">"allow"</tspan>,</text>
+    <text x="24" y="308" xml:space="preserve"> &quot;reason&quot;: &quot;synthetic review matches candidate digest and release target&quot;,</text>
+    <text x="24" y="327" xml:space="preserve"> &quot;mock_release_write_count&quot;: 1}</text>
+  </g>
+</svg>
