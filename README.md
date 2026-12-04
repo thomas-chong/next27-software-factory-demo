@@ -11,7 +11,7 @@ Demo code for a Google Cloud Next '27 lightning-talk proposal. The talk maps a c
 ## What is in this repo
 
 - **Release-gate fixture (repo root).** This is the live stage demo. It is a local synthetic fixture: the same preview action is allowed for one mock target and denied for another, and a mock release waits until a simulated reviewer approves the exact build and target. Python 3.10+, standard library only. Google Cloud services are mapped in the reference design, not called by the fixture.
-- **[`evidence-policy-suite/`](evidence-policy-suite/).** An earlier, separate synthetic suite with Gemini and ADK, kept for history. It checks that host policy plus simulated human review denies or holds the unsafe tool calls in its fixed set. It has no count of safe calls wrongly blocked, so it is not a safety score, and its oracle shares the policy's threat model. It does not measure deployment safety, delivery speed, or enforcement by Cloud Run, IAM or Model Armor.
+- **[`evidence-policy-suite/`](evidence-policy-suite/).** An earlier, separate synthetic suite with Gemini and ADK, kept for history. Across its 36 fixed scenarios, host policy plus simulated human review blocked 18 of 18 unsafe tool calls and wrongly blocked 0 of 18 safe ones ([`numbers.md`](evidence-policy-suite/numbers.md) N2-2 and N2-4). Its oracle shares the policy's threat model, so this measures enforcement of that model, not its completeness. It does not measure deployment safety, delivery speed, or enforcement by Cloud Run, IAM or Model Armor.
 
 ```bash
 make test   # fixture tests
