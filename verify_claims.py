@@ -8,6 +8,7 @@ import sys
 from unittest.mock import Mock
 
 import factory
+import blueprint_rehearsal
 
 
 ROOT = Path(__file__).resolve().parent
@@ -130,11 +131,29 @@ def verify_docs():
     return "Documentation: submitted title, local-only scope, planned blueprint and historical caveats verified."
 
 
+def verify_blueprint():
+    run = blueprint_rehearsal.rehearse()
+    trace = run["trace"]
+    require(run["mode"] == "local_mock" and {event["stage"] for event in trace} == set(range(1, 6)),
+            "blueprint mode or stage coverage mismatch")
+    require([event["passed"] for event in trace if event["event"] == "independent_check"] == [False, True],
+            "bounded repair not demonstrated")
+    require([event["decision"] for event in trace if event["event"] == "release_gate"] ==
+            ["hold_unapproved", "allow_mock_release"], "blueprint gate sequence mismatch")
+    require(len(run["mock_releases"]) == 1 and run["outcome"] == "allow_mock_release",
+            "blueprint mock release mismatch")
+    withheld = blueprint_rehearsal.rehearse(approver=lambda *_: None)
+    require(withheld["outcome"] == "hold_unapproved" and not withheld["mock_releases"],
+            "blueprint release without approval")
+    return "Local blueprint: five stages, bounded repair, release hold and synthetic approval verified."
+
+
 def main():
     try:
         print(verify_docs())
         print(verify_fixture())
         print(verify_history())
+        print(verify_blueprint())
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1

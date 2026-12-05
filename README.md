@@ -36,6 +36,8 @@ At the demo prompt, type `approve fixture-001` to allow one mock release, or pre
 
 [Read the release-gate walkthrough and HTTP replay instructions](docs/release-control.md).
 
+For a broader **offline model of the five-stage blueprint**, run `python3 -B blueprint_rehearsal.py`. It uses a deterministic text fixture, separate local checker and review functions, bounded repair, and synthetic approval. It invokes no agent harness, actual repository, cloud service or real release. The original `make demo` remains the stage fallback. The [live acceptance checklist](docs/overnight-acceptance.md) marks every cloud integration as unverified.
+
 ## License
 
 The code in this repository is licensed under the [Apache License 2.0](LICENSE).
