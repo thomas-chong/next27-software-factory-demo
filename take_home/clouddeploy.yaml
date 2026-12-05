@@ -1,0 +1,30 @@
+# Reference template — not yet run on Google Cloud.
+# Replace PROJECT_ID with a dedicated demo project before provider validation.
+# Use one release, created with --images=banner=REGISTRY_IMAGE@sha256:VERIFIED_DIGEST.
+# Promote that same release (never rebuild or create a second release for production).
+# A separate human approver must approve the release target rollout.
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: next27-sf-banner-demo
+serialPipeline:
+  stages:
+    - targetId: next27-sf-banner-preview
+      profiles: [preview]
+    - targetId: next27-sf-banner-release
+      profiles: [release]
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: next27-sf-banner-preview
+run:
+  location: projects/PROJECT_ID/locations/us-central1
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: next27-sf-banner-release
+requireApproval: true
+run:
+  location: projects/PROJECT_ID/locations/us-central1

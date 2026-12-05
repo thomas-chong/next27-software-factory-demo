@@ -1,0 +1,25 @@
+{
+  "status": "blocked_before_model_request",
+  "date": "2026-12-05",
+  "cli": "Antigravity CLI",
+  "version": "1.5.24",
+  "container": {
+    "image": "ubuntu:24.04",
+    "architecture": "arm64",
+    "network": "disabled",
+    "non_root": true,
+    "host_home_mounted": false,
+    "cloud_credentials_mounted": false,
+    "model_key_forwarded": false
+  },
+  "version_check": "passed",
+  "headless_provider": "gemini",
+  "headless_exit_code": 1,
+  "missing_credential_indicated": true,
+  "elapsed_startup_failure_seconds": 0.272,
+  "elapsed_scope": "wall time of credential-free failed startup, not a fix duration",
+  "model_request_performed": false,
+  "fix_performed": false,
+  "sandbox_ttl_measurement_available": false,
+  "next_gate": "Confirm a restricted approved model credential before attempting a benign isolated fix. Do not use the failed startup duration to choose a sandbox TTL."
+}

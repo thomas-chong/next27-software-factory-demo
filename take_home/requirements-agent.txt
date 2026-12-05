@@ -1,0 +1,3 @@
+# Version used for the local in-memory SDK smoke test; not yet run on Google Cloud.
+# Optional dependency for constructing real SDK agents; fake-based role checks need only Python.
+google-adk==2.14.0

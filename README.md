@@ -36,7 +36,7 @@ Run `make verify` to check the offline components together.
 ## Take home
 
 - [Five-stage blueprint](docs/phase2-blueprint.md), [harness-versus-guardrail checklist](docs/harness-versus-guardrail.md) and [cloud acceptance criteria](docs/acceptance-criteria.md).
-- Working ADK agents and Google Cloud pipeline templates are planned for April, not available yet. The local demo remains the stage fallback.
+- [Take-home ADK role examples and Cloud Build/Cloud Deploy/Skaffold templates](take_home/README.md): locally tested for the fixed sample and YAML structure; **not yet run on Google Cloud**. Use `make -C take_home verify` with the optional YAML parser to recheck them. The live integration is planned for April; the local demo remains the stage fallback.
 
 ## License
 

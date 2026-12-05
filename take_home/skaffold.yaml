@@ -1,0 +1,15 @@
+# Reference template — not yet run on Google Cloud.
+apiVersion: skaffold/v4beta7
+kind: Config
+metadata:
+  name: next27-sf-banner-demo
+# No default manifest: each pipeline stage selects exactly one profile.
+deploy:
+  cloudrun: {}
+profiles:
+  - name: preview
+    manifests:
+      rawYaml: [preview-service.yaml]
+  - name: release
+    manifests:
+      rawYaml: [release-service.yaml]

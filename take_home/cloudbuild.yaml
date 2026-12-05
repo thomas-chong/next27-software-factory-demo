@@ -1,0 +1,12 @@
+# Reference template — not yet run on Google Cloud.
+# Submit only this reviewed directory, not an agent-produced workspace.
+# Pre-create the dedicated Artifact Registry repository; no IAM changes here.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '-f', 'Dockerfile', '-t', 'us-central1-docker.pkg.dev/${PROJECT_ID}/next27-sf-banner/banner:${BUILD_ID}', '.']
+images:
+  - 'us-central1-docker.pkg.dev/${PROJECT_ID}/next27-sf-banner/banner:${BUILD_ID}'
+# Cloud Build publishes this image and records results.images[].digest.
+# A human must verify the successful build result and registry digest before
+# creating a release. This build never deploys or approves anything.
+timeout: 300s

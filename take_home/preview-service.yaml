@@ -1,0 +1,20 @@
+# Reference template — not yet run on Google Cloud.
+# New dedicated service; independently verify effective IAM (no public invokers).
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: next27-sf-banner-preview
+  annotations:
+    run.googleapis.com/ingress: internal
+    run.googleapis.com/invoker-iam-disabled: 'false'
+    run.googleapis.com/minScale: '0'
+    run.googleapis.com/maxScale: '1'
+spec:
+  template:
+    spec:
+      serviceAccountName: PREVIEW_RUNTIME_SERVICE_ACCOUNT
+      timeoutSeconds: 30
+      containers:
+        - image: banner
+          ports:
+            - containerPort: 8080
