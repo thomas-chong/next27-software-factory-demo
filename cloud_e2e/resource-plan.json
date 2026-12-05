@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "mode": "planned_unverified",
+  "fixture": "inert_banner_change",
+  "owned_resource_prefix": "next27-sf-",
+  "sandbox_ttl_seconds": 300,
+  "max_repair_rounds": 1,
+  "approval_mode": "separate_authorized_reviewer",
+  "resources": [
+    {"id": "source-connection", "kind": "Developer Connect connection and test-only repository link", "stage": "intake", "cleanup": "remove only the dedicated link after review", "state": "planned"},
+    {"id": "issue-trigger", "kind": "Cloud Build webhook trigger", "stage": "intake", "cleanup": "disable and remove the dedicated trigger", "state": "planned"},
+    {"id": "coordinator", "kind": "ADK agent on Agent Runtime with Sessions", "stage": "coordinator", "cleanup": "delete dedicated sessions and runtime after evidence retention", "state": "planned"},
+    {"id": "builder-sandbox", "kind": "Agent Platform shell sandbox", "stage": "proposal", "cleanup": "explicit scoped delete; confirm disappearance, TTL as backstop", "state": "planned"},
+    {"id": "checker", "kind": "Independent ADK checker and isolated Cloud Build verification", "stage": "check", "cleanup": "retain redacted test result; cancel owned jobs if necessary", "state": "planned"},
+    {"id": "candidate-image", "kind": "Artifact Registry image and build provenance", "stage": "build", "cleanup": "remove only dedicated images and repository after evidence", "state": "planned"},
+    {"id": "reviewer", "kind": "Independent ADK reviewer and human decision", "stage": "review", "cleanup": "delete dedicated reviewer runtime after evidence", "state": "planned"},
+    {"id": "release", "kind": "Cloud Deploy target approval and digest-pinned private Cloud Run release", "stage": "release", "cleanup": "delete dedicated pipeline and target services after approval and evidence", "state": "planned"},
+    {"id": "screening", "kind": "Explicit regional Model Armor template", "stage": "proposal", "cleanup": "delete only dedicated template", "state": "planned"},
+    {"id": "secrets", "kind": "Scoped Secret Manager secret and independent IAM identities", "stage": "cross_cutting", "cleanup": "owner revokes disposable credentials and bindings only after review", "state": "planned"},
+    {"id": "telemetry", "kind": "Cloud Trace and Cloud Logging", "stage": "evidence", "cleanup": "stop emitters and retain authorized audit evidence; never delete shared logs", "state": "planned"}
+  ],
+  "excluded_pending_reviewer": ["project Binary Authorization policy", "Agent Gateway", "Model Armor floor settings", "Secure Web Proxy"],
+  "cloud_verified": false
+}

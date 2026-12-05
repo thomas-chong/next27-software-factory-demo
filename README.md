@@ -38,6 +38,8 @@ At the demo prompt, type `approve fixture-001` to allow one mock release, or pre
 
 For a broader **offline model of the five-stage blueprint**, run `python3 -B blueprint_rehearsal.py`. It uses a deterministic text fixture, separate local checker and review functions, bounded repair, and synthetic approval. It invokes no agent harness, actual repository, cloud service or real release. The original `make demo` remains the stage fallback. The [live acceptance checklist](docs/overnight-acceptance.md) marks every cloud integration as unverified.
 
+The [cloud adapter package](cloud_e2e/provider-contract.md) adds a single offline command: `make -C cloud_e2e cloud-e2e`. It exercises fake-provider orchestration, Model Armor verdict parsing, bounded sandbox lifecycle requests, build digest and rollout evidence checks, and a prepared-metadata recording plan. `--live` fails closed because the authenticated provider is not wired or verified; no cloud resource is created.
+
 ## License
 
 The code in this repository is licensed under the [Apache License 2.0](LICENSE).
