@@ -33,3 +33,7 @@ At the demo prompt, type `approve fixture-001` to allow one mock release, or pre
 - **Separate historical evidence.** The [earlier synthetic policy suite and its results](evidence-policy-suite/numbers.md) do not measure this fixture or cloud enforcement.
 
 [Read the release-gate walkthrough and HTTP replay instructions](docs/release-control.md).
+
+## License
+
+The code in this repository is licensed under the [Apache License 2.0](LICENSE).
