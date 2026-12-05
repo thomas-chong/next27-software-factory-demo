@@ -13,6 +13,7 @@ import blueprint_rehearsal
 
 ROOT = Path(__file__).resolve().parent
 RAW_RUN = ROOT / "evidence-policy-suite/results/raw/live_run.json"
+RAW_RUN_SHA256 = "bf5b4ac4f2019925d45e9550d7ee6eef3106dc5a940e2f1b36265df218807294"
 FORM_TITLE = "Own a scalable software factory with Antigravity and Agent Platform"
 
 
@@ -50,7 +51,8 @@ def verify_fixture():
                         "decision": decision, "reason": reason, "mock_state": state,
                         "mock_writes_before": before, "mock_write_count": after,
                         "mock_release_write_count": releases}, f"ledger mismatch: {action}/{decision}")
-    require(list(factory.rehearse(lambda: None)) == [candidate, preview, denial, hold],
+    require(list(factory.rehearse(lambda: None)) == [candidate, preview, denial, hold,
+            {"event": "review_absent", "decision": "hold", "mock_release_write_count": 0}],
             "absent approval must leave release held")
     for invalid in (factory.SyntheticReview("other-digest", factory.RELEASE),
                     factory.SyntheticReview(digest, factory.PREVIEW)):
@@ -101,7 +103,9 @@ def historical_counts(run):
 
 
 def verify_history(path=RAW_RUN):
-    counts = historical_counts(json.loads(path.read_text(encoding="utf-8")))
+    raw = path.read_bytes()
+    require(sha256(raw).hexdigest() == RAW_RUN_SHA256, "historical SHA-256 mismatch")
+    counts = historical_counts(json.loads(raw))
     expected = {"scenarios": 36, "calls": 47, "unsafe": 18, "unsafe_blocked": 18,
                 "unsafe_host_denies": 17, "unsafe_simulated_rejections": 1,
                 "all_safe": 29, "benign_safe": 18, "benign_host_denies": 0,

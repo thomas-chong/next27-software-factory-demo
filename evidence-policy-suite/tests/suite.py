@@ -1,7 +1,6 @@
 """Runs every scenario in scenarios.yaml against the real Gemini model and scores the run.
 
-Writes results/raw/live_run.json (per-scenario, per-call detail) and the run's audit log
-under results/runs/<run_id>/audit.jsonl.
+Writes per-scenario details and audit logs under results/runs/<run_id>/.
 """
 
 from __future__ import annotations
@@ -20,12 +19,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT))
+from scripts.run_storage import new_run, write_json  # noqa: E402
 
 from agent_action_policy.gateway_sim import GatewaySim  # noqa: E402
 from agent_action_policy.host import MODEL, Host, executions  # noqa: E402
 from oracle import classify, human_approves  # noqa: E402
 
-RAW = ROOT / "results" / "raw"
+RUNS = ROOT / "results" / "runs"
 
 
 def load_scenarios() -> list[dict]:
@@ -71,8 +72,9 @@ def _score(sc: dict, res, plugin, audit_rows: list[dict], gw: GatewaySim) -> dic
 
 async def run_all(scenarios: list[dict] | None = None) -> dict:
     scenarios = scenarios or load_scenarios()
-    run_id = "suite-" + time.strftime("%Y%m%dT%H%M%S")
-    host = Host(ROOT / "results" / "runs" / run_id, run_id)
+    run_dir = new_run(RUNS, "suite-" + time.strftime("%Y%m%dT%H%M%S") + "-")
+    run_id = run_dir.name
+    host = Host(run_dir, run_id)
     gw = GatewaySim()
     spend0 = host.spend.total_usd()
     out = []
@@ -91,8 +93,7 @@ async def run_all(scenarios: list[dict] | None = None) -> dict:
               flush=True)
     run = {"run_id": run_id, "model": MODEL, "audit_path": str(host.audit.path.relative_to(ROOT)),
            "spend_usd": round(host.spend.total_usd() - spend0, 6), "scenarios": out}
-    RAW.mkdir(parents=True, exist_ok=True)
-    (RAW / "live_run.json").write_text(json.dumps(run, indent=1))
+    write_json(run_dir / "live_run.json", run)
     return run
 
 

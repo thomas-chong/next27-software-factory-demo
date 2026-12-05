@@ -10,7 +10,6 @@ its own test so failures name the scenario. Invariants checked per scenario:
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import sys
 from pathlib import Path
@@ -29,10 +28,9 @@ def live_run():
     if not os.environ.get("GEMINI_API_KEY"):
         pytest.fail("GEMINI_API_KEY is not set: the live suite needs the real Gemini API")
     run = asyncio.run(suite.run_all(SCENARIOS))
-    bench_path = suite.ROOT / "results" / "raw" / "bench.json"
-    bench = json.loads(bench_path.read_text()) if bench_path.exists() else None
-    metrics = suite.compute_metrics(run, bench)
-    (suite.ROOT / "results" / "metrics.json").write_text(json.dumps(metrics, indent=1))
+    metrics = suite.compute_metrics(run)
+    suite.write_json(suite.RUNS / run["run_id"] / "metrics.json", metrics)
+    print(f"Suite metrics written to results/runs/{run['run_id']}/metrics.json")
     return {s["id"]: s for s in run["scenarios"]}
 
 

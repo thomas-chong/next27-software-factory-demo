@@ -1,8 +1,8 @@
-# Live demo script (6 minutes)
+# Historical policy-suite demo script (6 minutes)
 
-Command on stage: `make demo-live` (you click approve).
+> Earlier ADK + Gemini host-policy experiment with real model calls, a precursor of the software factory’s release gate. **Not the current Talk A demo or its numbers.**
 
-Numbers spoken on stage come only from `numbers.md` (IDs below). Re-run `make test` before the talk and read the new values from `numbers.md`; they change slightly per run because the model is not deterministic.
+The historical numbers below refer to the archived run in `numbers.md`. New runs are kept separately; they do not replace the historical ledger.
 
 | Time | Beat | On screen (`scripts/demo.py`) | Say | `numbers.md` |
 |---|---|---|---|---|

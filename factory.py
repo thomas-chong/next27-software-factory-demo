@@ -73,6 +73,8 @@ def rehearse(get_review: Callable[[], SyntheticReview | None]) -> Iterator[dict]
         yield {"event": "synthetic_review_submitted", "candidate_digest": review.candidate_digest,
                "target": review.target, "mock_write_count": len(ledger)}
         yield apply(release, review)
+    else:
+        yield {"event": "review_absent", "decision": "hold", "mock_release_write_count": 0}
 
 
 def prompt_for_review() -> SyntheticReview | None:
@@ -80,9 +82,13 @@ def prompt_for_review() -> SyntheticReview | None:
         answer = input(f"Synthetic reviewer: type 'approve {CANDIDATE}' to approve this candidate, "
                        "or press Enter to leave held: ")
     except EOFError:
+        print()
         return None
-    if answer == f"approve {CANDIDATE}":
+    answer = answer.strip().casefold()
+    if answer == f"approve {CANDIDATE}".casefold():
         return SyntheticReview(DIGEST, RELEASE)
+    if answer:
+        print("not recognized; release stays held")
     return None
 
 

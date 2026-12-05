@@ -1,5 +1,6 @@
 import copy
 import json
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
@@ -40,8 +41,30 @@ class VerifyClaimsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "changed.json"
             path.write_text(json.dumps(run), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "historical claim mismatch"):
+            with self.assertRaisesRegex(ValueError, "historical SHA-256 mismatch"):
                 verify_claims.verify_history(path)
+
+    def test_suite_storage_never_reuses_a_run_or_overwrites_json(self):
+        spec = importlib.util.spec_from_file_location(
+            "run_storage", verify_claims.ROOT / "evidence-policy-suite/scripts/run_storage.py")
+        assert spec is not None and spec.loader is not None
+        storage = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(storage)
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory)
+            historical = results / "raw" / "live_run.json"
+            historical.parent.mkdir()
+            historical.write_bytes(b"historical")
+            first = storage.new_run(results / "runs", "suite-same-time-")
+            second = storage.new_run(results / "runs", "suite-same-time-")
+            self.assertNotEqual(first, second)
+            self.assertEqual(first.parent, results / "runs")
+            self.assertEqual(second.parent, results / "runs")
+            storage.write_json(first / "live_run.json", {"run": 1})
+            with self.assertRaises(FileExistsError):
+                storage.write_json(first / "live_run.json", {"run": 2})
+            self.assertEqual(json.loads((first / "live_run.json").read_text()), {"run": 1})
+            self.assertEqual(historical.read_bytes(), b"historical")
 
     def test_main_reports_failure_code(self):
         with patch("verify_claims.verify_fixture", side_effect=ValueError("test failure")), \

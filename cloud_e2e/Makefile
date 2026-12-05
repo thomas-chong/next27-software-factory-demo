@@ -1,6 +1,5 @@
 PYTHON ?= python3
 
-# The repository root Makefile is intentionally left untouched.
 .PHONY: cloud-e2e test
 cloud-e2e: test
 	cd .. && $(PYTHON) -B -m cloud_e2e --dry-run

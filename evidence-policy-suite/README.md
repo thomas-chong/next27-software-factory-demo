@@ -7,7 +7,7 @@ export GEMINI_API_KEY=...   # Gemini API key; never printed or written by this r
 make demo                   # or ./run.sh   (about 10 s of model time, under USD 0.01)
 ```
 
-Other targets: `make demo-live` (you click approve), `make test` (38 deterministic tests + 36 live Gemini scenarios + metrics + `numbers.md`), `make unit` (no model calls), `make spike`, `make record`.
+Other targets: `make demo-live` (you click approve), `make test` (deterministic tests + live Gemini scenarios, with raw data and metrics under a new `results/runs/suite-<id>/` directory), `make unit` (no model calls), `make spike`, `make record`. Use `make report RUN=suite-<id>` to generate reports alongside that run's data; `make bench` writes its own new benchmark directory. The committed historical raw run, metrics, reports and `numbers.md` are retained unchanged.
 
 Needs: `uv`, Python 3.11-3.13, network access to the Gemini API. No Google Cloud project, no GPU.
 

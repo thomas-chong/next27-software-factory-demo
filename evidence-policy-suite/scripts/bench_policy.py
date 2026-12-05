@@ -2,7 +2,7 @@
 
 Times each call separately with perf_counter_ns over a mix of allow / approval / deny
 inputs, and separately the full enforcement step (evaluate + one audit JSONL write).
-Writes results/raw/bench.json.
+Writes a new results/runs/bench-<id>/bench.json.
 """
 
 import json
@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from run_storage import new_run, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -59,8 +60,9 @@ def main(n=20_000, n_audit=5_000):
         "evaluate_plus_audit_write": {"n": n_audit, "p50": q(pep, 50), "p95": q(pep, 95), "p99": q(pep, 99)},
         "unit": "microseconds", "python": platform.python_version(), "machine": platform.machine(),
     }
-    (ROOT / "results" / "raw").mkdir(parents=True, exist_ok=True)
-    (ROOT / "results" / "raw" / "bench.json").write_text(json.dumps(out, indent=1))
+    run_dir = new_run(ROOT / "results" / "runs", "bench-")
+    write_json(run_dir / "bench.json", out)
+    print(f"Benchmark written to {run_dir / 'bench.json'}")
     print(json.dumps(out, indent=1))
     return out
 

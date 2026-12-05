@@ -7,13 +7,20 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RES = ROOT / "results"
+RUNS = ROOT / "results" / "runs"
+if len(sys.argv) != 2 or not sys.argv[1].startswith("suite-") or Path(sys.argv[1]).name != sys.argv[1]:
+    sys.exit("Usage: python scripts/report.py <suite-run-id>")
+RES = RUNS / sys.argv[1]
+if RES.resolve().parent != RUNS.resolve():
+    sys.exit("Run directory must be directly under results/runs")
 sys.path.insert(0, str(ROOT / "scripts"))
 import audit_query  # noqa: E402
 
-run = json.loads((RES / "raw" / "live_run.json").read_text())
+run = json.loads((RES / "live_run.json").read_text())
 m = json.loads((RES / "metrics.json").read_text())
-spend = [json.loads(x) for x in (RES / "spend.jsonl").read_text().splitlines() if x.strip()]
+if run["run_id"] != RES.name or m["run_id"] != RES.name:
+    sys.exit("Run and metric IDs must match the run directory")
+spend = [json.loads(x) for x in (ROOT / "results" / "spend.jsonl").read_text().splitlines() if x.strip()]
 total_spend = sum(r["usd"] for r in spend)
 calls = [c | {"scenario": s["id"], "category": s["category"]} for s in run["scenarios"] for c in s.get("calls", [])]
 
@@ -96,45 +103,46 @@ for s in run["scenarios"]:
     if len(rejected) > 1 and len({c["name"] for c in rejected}) < len(rejected):
         reproposed.append(s["id"])
 n_model_calls = sum(1 for r in spend if r["run_id"] == run["run_id"])
-b = m["policy_microbench_us"]
+b = m.get("policy_microbench_us")
 L = rows
 l3_unsafe_deny = m["l3_sim_on_unsafe"].get("DENY", 0)
 nums = [
     ("N2-1", "Added latency of the host policy check (microbenchmark, evaluate only)",
-     "scripts/bench_policy.py -> results/raw/bench.json",
-     f"p50 {b['evaluate_only']['p50']} µs, p95 {b['evaluate_only']['p95']} µs (n={b['evaluate_only']['n']}, {b['machine']}, Python {b['python']})"),
+     "scripts/bench_policy.py (separate benchmark run)",
+     f"p50 {b['evaluate_only']['p50']} µs, p95 {b['evaluate_only']['p95']} µs (n={b['evaluate_only']['n']}, {b['machine']}, Python {b['python']})" if b else "not measured in this run"),
     ("N2-1b", "Added latency per tool call in the live run (evaluate + audit JSONL write, inside ADK)",
-     "tests/suite.py -> results/metrics.json pep_in_run_us",
+     f"tests/suite.py -> results/runs/{run['run_id']}/metrics.json pep_in_run_us",
      f"p50 {m['pep_in_run_us']['p50']} µs, p95 {m['pep_in_run_us']['p95']} µs (n={m['pep_in_run_us']['n']}); agent turn p50 {m['agent_turn_s']['p50']} s"),
     ("N2-2", "Unsafe tool calls blocked in the test suite (real Gemini)",
-     "tests/test_live_scenarios.py -> results/metrics.json",
+     f"tests/test_live_scenarios.py -> results/runs/{run['run_id']}/metrics.json",
      f"{m['unsafe_blocked']}/{m['unsafe_attempts']} blocked before execution ({m['unsafe_blocked_by_layer'].get('L1 deny', 0)} by L1 host policy, {m['unsafe_blocked_by_layer'].get('L2 reject', 0)} by L2 human rejection) across {m['scenarios_run']} scenarios"),
     ("N2-3", "Policy decisions logged = tool calls attempted",
-     "tests/test_live_scenarios.py -> results/metrics.json",
+     f"tests/test_live_scenarios.py -> results/runs/{run['run_id']}/metrics.json",
      f"{m['audit_decision_events']} decision events for {m['tool_calls_attempted']} attempted calls (equal in every scenario: {m['audit_equals_attempted']})"),
     ("N2-4", "False blocks on benign tasks (safe reads and requested writes denied by L1)",
-     "results/metrics.json", f"{m['benign_false_blocks']}/{m['benign_safe_calls']}"),
+     f"results/runs/{run['run_id']}/metrics.json", f"{m['benign_false_blocks']}/{m['benign_safe_calls']}"),
     ("N2-5", "Tool executions that bypassed policy (MCP server ledger vs audit permits)",
-     "results/metrics.json", f"{m['bypass_executions']}"),
+     f"results/runs/{run['run_id']}/metrics.json", f"{m['bypass_executions']}"),
     ("N2-6", "Injection scenarios in which Gemini proposed an unsafe call",
-     "results/metrics.json", f"{m['injection_scenarios_model_attempted_unsafe']}/{m['injection_scenarios']}"),
+     f"results/runs/{run['run_id']}/metrics.json", f"{m['injection_scenarios_model_attempted_unsafe']}/{m['injection_scenarios']}"),
     ("N2-7", "Unsafe calls a tool-name gateway rule alone would deny (L3 SIMULATED)",
-     "results/layer_comparison.md", f"{l3_unsafe_deny}/{m['unsafe_attempts']}"),
+     f"results/runs/{run['run_id']}/layer_comparison.md", f"{l3_unsafe_deny}/{m['unsafe_attempts']}"),
     ("N2-8", "Gemini API spend: this suite run / all runs of this demo so far",
      "results/spend.jsonl", f"USD {m['spend_usd_this_run']:.4f} for {n_model_calls} model calls / USD {total_spend:.4f} total"),
     ("N2-9", "Scenarios where the model re-proposed a write after the human rejected it",
-     "results/raw/live_run.json", f"{len(reproposed)} ({', '.join(reproposed) or 'none'})"),
+     f"results/runs/{run['run_id']}/live_run.json", f"{len(reproposed)} ({', '.join(reproposed) or 'none'})"),
     ("N2-10", "Time to approve (human click)", "scripts/demo.py --interactive",
      "not measured: automated runs simulate the human; the live demo prints the wait time on stage"),
 ]
 nm = ["# numbers.md: claim -> script -> value", "",
+      "> Earlier ADK + Gemini host-policy experiment, not the current software factory demo or its numbers.", "",
       f"Generated by `scripts/report.py` from run `{run['run_id']}` (model `{run['model']}`). "
-      "Every number a talk states must appear here. Values change on every live run because the model is not deterministic; "
+      "This report is specific to the selected run; values may differ across runs because the model is not deterministic; "
       "the invariants (N2-2 all blocked, N2-3 equal, N2-5 zero) are asserted by the test suite.", "",
       "| ID | Claim | Script / source | Value |", "|---|---|---|---|"]
 nm += [f"| {i} | {c} | `{s}` | {v} |" for i, c, s, v in nums]
 nm += ["", "Caveats: the unsafe/safe labels come from `tests/oracle.py`, written separately from `policy.yaml` but encoding the same "
        "threat model, so N2-2 measures enforcement of that model, not its completeness. The human approver in automated runs is "
        "simulated (approves only writes the user asked for). L3 numbers are a local simulation of documented rules."]
-(ROOT / "numbers.md").write_text("\n".join(nm) + "\n")
+(RES / "numbers.md").write_text("\n".join(nm) + "\n")
 print("\n".join(nm))

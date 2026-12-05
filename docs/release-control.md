@@ -10,7 +10,7 @@ The proposed talk starts with the whole software factory, then follows one chang
 | Team | Parallel edits collide, and what teammates preview drifts from what was tested. | Review the source, build once with Cloud Build, store the image in Artifact Registry, and preview the exact digest on authenticated Cloud Run. |
 | Enterprise | A preview identity gains release authority, and approvals become unauditable. | Use separate IAM identities and narrowly scoped secrets in Secret Manager. Check the action and target at the host. Bind human approval to the reviewed build and target, and record the outcome and reason in the audit trail. |
 
-Separate workspaces and branches isolate edits, but do not prevent ordinary merge conflicts. These are conceptual design components, not services the local fixture calls. The repo currently provides only the local release-gate mock described below. The broader Google Cloud factory, including a digest-pinned preview and separately controlled release authority, is planned for April; it is not deployed or demonstrated here. See the [conceptual blueprint](phase2-blueprint.md).
+Parallel tasks never share a workspace in the planned design; merge conflicts still go to the human merge step. The local release-gate mock and offline five-stage rehearsal model these design components. For the planned April cloud workflow, see the [blueprint](phase2-blueprint.md) and [harness-versus-guardrail checklist](harness-versus-guardrail.md).
 
 ## Release-gate fixture
 
@@ -29,7 +29,7 @@ The [README terminal image](images/demo-transcript.svg) is a formatted terminal 
 
 ## Read-only HTTP replay
 
-Run `make serve`, then send `GET /rehearsal` to the local server on loopback port `8080`. The endpoint replays the entire fixed fixture, including a scripted synthetic approval. It accepts no proposal or review inputs, stores no state across requests, and never writes to a real release target. Use the CLI for the live reviewer pause.
+Run `make serve`, then send `GET /rehearsal` to the local server on loopback port `8080` (override with `PORT=NNNN make serve`). The endpoint replays the entire fixed fixture, including a scripted synthetic approval. It accepts no proposal or review inputs, stores no state across requests, and never writes to a real release target. Use the CLI for the live reviewer pause.
 
 The provided `Dockerfile` starts the same server on `0.0.0.0`, reading `PORT` (default `8080`), per the [Cloud Run container runtime contract](https://docs.cloud.google.com/run/docs/container-contract). Cloud Run requires a `linux/amd64` image. If approved later, use a private Cloud Run service for replay. This repo does not deploy the service or build or pull an image during rehearsal.
 

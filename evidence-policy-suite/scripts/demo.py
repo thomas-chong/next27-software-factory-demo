@@ -112,14 +112,15 @@ async def main(interactive: bool, pause: float):
     n_dec = sum(e["phase"] == "decision" for e in host.audit.events)
     say(f"  decision events this demo: {n_dec}")
 
-    beat("5. Which layer catches what (from the 36-scenario test run)", pause)
+    beat("5. Historical layer comparison (archived suite result, not this run)", pause)
     lc = ROOT / "results" / "layer_comparison.md"
     if lc.exists():
         for line in lc.read_text().splitlines():
             if line.startswith("|"):
                 say("  " + line)
     else:
-        say("  run `make test` first to produce results/layer_comparison.md")
+        say("  archived comparison unavailable; new reports are separate from the historical snapshot")
+        say("  see the suite README for the explicit per-run report workflow")
     say(f"\n{D}demo wall time {time.perf_counter() - t_start:.0f} s; spend so far USD {host.spend.total_usd():.4f}; "
         f"audit: {host.audit.path.relative_to(ROOT)}{X}")
 

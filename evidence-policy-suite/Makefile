@@ -19,17 +19,16 @@ unit: setup               # deterministic, no model calls
 bench: setup
 	uv run python scripts/bench_policy.py
 
-test: setup bench         # unit tests + 36 live scenarios on Gemini + metrics
-	uv run pytest tests -q 2>&1 | tee results/raw/pytest_output.txt
-	uv run python scripts/report.py
+test: setup               # unit tests + live scenarios on Gemini; per-run metrics
+	uv run pytest tests -q -s
 
-report:
-	uv run python scripts/report.py
+report:                   # make report RUN=<run-id> for a new suite run
+	uv run python scripts/report.py "$(RUN)"
 
 all: spike test demo
 
 record: setup
 	./scripts/record.sh
 
-clean-runs:               # removes per-run sandboxes and audit logs (spend.jsonl is kept)
-	rm -rf results/runs
+clean-runs:               # historical run artifacts are committed; do not delete them
+	@printf '%s\n' 'Run artifacts are retained; remove individual uncommitted runs manually if needed.'

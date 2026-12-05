@@ -32,7 +32,8 @@ class FactoryTests(unittest.TestCase):
         self.assertEqual(release["mock_release_write_count"], 1)
 
     def test_no_review_leaves_release_held(self):
-        self.assertEqual(list(rehearse(lambda: None))[-1]["decision"], "hold")
+        self.assertEqual(list(rehearse(lambda: None))[-1],
+                         {"event": "review_absent", "decision": "hold", "mock_release_write_count": 0})
 
     def test_review_bound_to_different_candidate_or_target_cannot_release(self):
         for review in (SyntheticReview("another-digest", RELEASE), SyntheticReview(DIGEST, PREVIEW)):
@@ -50,7 +51,14 @@ class FactoryTests(unittest.TestCase):
 
     def test_cli_reviewer_requires_explicit_candidate_confirmation(self):
         for answer in ("", "approve", "approve another-candidate"):
-            with self.subTest(answer=answer), patch("builtins.input", return_value=answer):
+            with self.subTest(answer=answer), patch("builtins.input", return_value=answer), patch("builtins.print") as output:
                 self.assertIsNone(prompt_for_review())
-        with patch("builtins.input", return_value=f"approve {CANDIDATE}"):
+                if answer:
+                    output.assert_called_once_with("not recognized; release stays held")
+                else:
+                    output.assert_not_called()
+        with patch("builtins.input", return_value=f"  APPROVE {CANDIDATE.upper()} "):
             self.assertEqual(prompt_for_review(), SyntheticReview(DIGEST, RELEASE))
+        with patch("builtins.input", side_effect=EOFError), patch("builtins.print") as output:
+            self.assertIsNone(prompt_for_review())
+            output.assert_called_once_with()
