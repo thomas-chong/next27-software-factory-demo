@@ -1,4 +1,4 @@
-# Build a safe software factory for coding agents on Google Cloud
+# Own a scalable software factory with Antigravity and Agent Platform
 
 Let a sandboxed coding agent propose changes, then build once and keep release approval and audit outside the agent.
 
@@ -21,6 +21,7 @@ With Python 3.10+ and `make`:
 ```bash
 make demo
 make test
+python3 -B verify_claims.py
 ```
 
 At the demo prompt, type `approve fixture-001` to allow one mock release, or press Enter to leave it held.
@@ -29,8 +30,9 @@ At the demo prompt, type `approve fixture-001` to allow one mock release, or pre
 
 - **Local release-gate rehearsal.** Standard-library Python; no cloud calls, agent calls, repository changes, or real releases.
 - **Simulated approval.** The gate checks the exact candidate digest and target; the fixture does not authenticate the reviewer or demonstrate production safety.
-- **Google Cloud is the reference design.** A digest-pinned Cloud Run preview with separate IAM release authority is **planned**; this demo does not exercise it.
-- **Separate historical evidence.** The [earlier synthetic policy suite and its results](evidence-policy-suite/numbers.md) do not measure this fixture or cloud enforcement.
+- **This repository is a local mock today.** It demonstrates only release-gate decisions and in-memory mock writes; it does not run coding agents, verify a change in Cloud Build, deploy to Google Cloud, or release software.
+- **The broader factory is planned for April.** The intended Google Cloud design covers an isolated Antigravity CLI workspace, independent checker and reviewer steps, human-controlled release approval, and audit telemetry. It is a plan, not a live or accepted cloud implementation. See the [conceptual blueprint](docs/phase2-blueprint.md).
+- **No accepted-talk claim.** The proposal is not yet accepted; products and workflows in the blueprint are intended design, not demonstrated capabilities.
 
 [Read the release-gate walkthrough and HTTP replay instructions](docs/release-control.md).
 

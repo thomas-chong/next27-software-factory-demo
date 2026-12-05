@@ -10,7 +10,7 @@ The proposed talk starts with the whole software factory, then follows one chang
 | Team | Parallel edits collide, and what teammates preview drifts from what was tested. | Review the source, build once with Cloud Build, store the image in Artifact Registry, and preview the exact digest on authenticated Cloud Run. |
 | Enterprise | A preview identity gains release authority, and approvals become unauditable. | Use separate IAM identities and narrowly scoped secrets in Secret Manager. Check the action and target at the host. Bind human approval to the reviewed build and target, and record the outcome and reason in the audit trail. |
 
-In this reference design, Cloud Deploy can orchestrate promotion, Binary Authorization can enforce image requirements at deployment, and BigQuery can hold audit data for queries. These are design components, not services the local fixture calls. A digest-pinned Cloud Run preview that uses an image in Artifact Registry and denies release to the agent identity in IAM is **planned**, not part of the runnable fixture.
+Separate workspaces and branches isolate edits, but do not prevent ordinary merge conflicts. These are conceptual design components, not services the local fixture calls. The repo currently provides only the local release-gate mock described below. The broader Google Cloud factory, including a digest-pinned preview and separately controlled release authority, is planned for April; it is not deployed or demonstrated here. See the [conceptual blueprint](phase2-blueprint.md).
 
 ## Release-gate fixture
 
@@ -35,4 +35,4 @@ The provided `Dockerfile` starts the same server on `0.0.0.0`, reading `PORT` (d
 
 ## Historical policy suite
 
-The separate [evidence policy suite](../evidence-policy-suite/) uses Gemini and ADK. In 36 fixed scenarios, host policy plus simulated human review blocked 18 of 18 unsafe tool calls and wrongly blocked 0 of 18 safe ones ([`numbers.md`](../evidence-policy-suite/numbers.md), N2-2 and N2-4). The oracle shares the policy's threat model, so those results measure enforcement of that model, not its completeness. They do not measure delivery speed, deployment safety, enforcement by Cloud Run, IAM, or Model Armor, or the results of this release-gate fixture.
+The separate [evidence policy suite](../evidence-policy-suite/) uses Gemini and ADK and is not part of this fixture. Its N2-4 result means host policy denied none of the 18 oracle-safe calls in the benign and approval scenarios. A simulated reviewer separately rejected a requested write by design, so this does not mean every safe action was executed. The denominator excludes safe calls in other scenario categories. See [the historical evidence ledger](../evidence-policy-suite/numbers.md) and `python3 -B verify_claims.py`. The oracle shares the policy's threat model; the suite does not measure that model's completeness, delivery speed, deployment safety, Google Cloud enforcement, or this fixture.
