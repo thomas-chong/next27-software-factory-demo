@@ -1,6 +1,6 @@
 # Software factory take-home templates
 
-**Status: not yet run on Google Cloud.** These bounded examples complement the [five-stage blueprint](../docs/phase2-blueprint.md) and [harness-versus-guardrail checklist](../docs/harness-versus-guardrail.md). They are not a provisioned factory, a production security boundary or evidence of an approved release.
+**Status: these ADK and pipeline templates have not yet run on Google Cloud.** These bounded examples complement the [five-stage blueprint](../docs/phase2-blueprint.md) and [harness-versus-guardrail checklist](../docs/harness-versus-guardrail.md). A separate [Model Armor component smoke](numbers.md) has exercised direct prompt and response screening against benign fixed text; it does not establish integration with this workflow. The templates are not a provisioned factory, a production security boundary or evidence of an approved release.
 
 ## Who owns what?
 

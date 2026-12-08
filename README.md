@@ -6,7 +6,7 @@ Coding agents on developers’ laptops become hard to coordinate and control at 
 
 ![Five planned stages: receive a GitHub issue through Cloud Build and Developer Connect; an ADK coordinator on Agent Runtime launches Antigravity CLI in a separate sandbox; an independent ADK checker uses Cloud Build with tests the builder cannot edit; an independent ADK reviewer and human approve a digest-pinned release using Artifact Registry, Binary Authorization, Cloud Deploy and Cloud Run; Cloud Trace and Cloud Logging record the outcome. All five stages are simulated locally.](docs/images/factory-flow.svg)
 
-**Status:** local mock today for release-gate decisions, plus an offline rehearsal of all five stages with simulated Google Cloud calls; no factory cloud resources yet. Full build planned for April. *Proposed talk for Google Cloud Next ’27 (not yet accepted).*
+**Status:** local mock today for release-gate decisions, plus an offline rehearsal of all five stages with simulated Google Cloud calls. A [standalone Model Armor screening smoke](take_home/numbers.md) has run on Google Cloud and its disposable template was deleted. No full factory is deployed; the live integration is planned for April. *Proposed talk for Google Cloud Next ’27 (not yet accepted).*
 
 ## Start here: `make demo`
 

@@ -1,0 +1,23 @@
+{
+  "mode": "live_component_smoke",
+  "date": "2026-12-08",
+  "service": "Model Armor",
+  "region": "us-central1",
+  "start_utc": "2026-12-08T14:42:02Z",
+  "end_utc": "2026-12-08T14:42:21Z",
+  "scope": "single disposable regional template; direct standalone calls on benign inert text",
+  "template_filters": ["prompt injection and jailbreak", "malicious URI"],
+  "text_class": "benign fixed banner",
+  "observations": [
+    {"path": "sanitizeUserPrompt", "invocation": "SUCCESS", "match": "NO_MATCH_FOUND", "client_elapsed_ms": 556},
+    {"path": "sanitizeModelResponse", "invocation": "SUCCESS", "match": "NO_MATCH_FOUND", "client_elapsed_ms": 551}
+  ],
+  "timing_scope": "single client-side CLI call per path, including CLI startup and network; not a latency distribution",
+  "cleanup": "template deletion acknowledged and absence confirmed by regional listing",
+  "floor_settings_changed": false,
+  "model_calls_performed": false,
+  "agent_builder_integration_verified": false,
+  "full_cloud_workflow_verified": false,
+  "cost": {"reserved_usd": 0.01, "basis": "planning upper allowance for two short text screening requests at public list rates; actual billed cost unverified"},
+  "provenance": "operator-observed regional CLI smoke; resource identifiers omitted; no raw payloads or private endpoints retained in this public record"
+}
