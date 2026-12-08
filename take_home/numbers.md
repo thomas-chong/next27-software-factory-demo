@@ -18,4 +18,13 @@ Both calls screened the same benign fixed text. They did not test detection cove
 | A-C7 | `gemini-3.5-flash-lite` returned the expected fixed benign text; client elapsed 1,252 ms | [gemini-2026-12-08.json](live-evidence/gemini-2026-12-08.json). One standalone tool-free request; not a latency distribution. |
 | A-C8 | 6 input, 3 output, 9 total tokens; estimated USD 0.0000093 at list rates | Same file, `usage` and `cost`; [published model pricing](https://cloud.google.com/model-garden/pricing). Actual bill not verified. |
 
-The standalone Gemini call did not use the Antigravity CLI or an integrated screening boundary. Full cloud orchestration remains planned.
+The standalone Gemini call did not use the Antigravity CLI or an integrated screening boundary.
+
+## Explicit screened model component
+
+| ID | Observation | Source and boundary |
+|---|---|---|
+| A-C9 | Prompt screen clean (537 ms) → real bounded model call (1,204 ms) → response screen clean (563 ms) | [screened-gemini-2026-12-08.json](live-evidence/screened-gemini-2026-12-08.json). One benign fixed-text path, with explicit clean checks around the actual request and output; each time contains client overhead and network. |
+| A-C10 | 6 input and 3 output tokens (9 total); disposable template deleted and absence confirmed | Same file, `model_request` and `cleanup`; USD 0.01 is a planning allowance, not billed cost. No floor setting or agent tool use. |
+
+This verifies the bounded host-side content-screening component, not detection quality, headless Antigravity, hosted agent runtime, or release authorization. Full cloud orchestration remains planned.

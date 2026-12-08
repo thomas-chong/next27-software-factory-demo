@@ -1,6 +1,6 @@
 # Software factory take-home templates
 
-**Status: these ADK and pipeline templates have not yet run on Google Cloud.** These bounded examples complement the [five-stage blueprint](../docs/phase2-blueprint.md) and [harness-versus-guardrail checklist](../docs/harness-versus-guardrail.md). Separate [component smoke records](numbers.md) cover benign Model Armor screening and a fixed-text Gemini Agent Platform response. These were standalone observations; integrated screening, Antigravity headless execution and this workflow remain unverified. The templates are not a provisioned factory, a production security boundary or evidence of an approved release.
+**Status: these ADK and pipeline templates have not yet run on Google Cloud.** These bounded examples complement the [five-stage blueprint](../docs/phase2-blueprint.md) and [harness-versus-guardrail checklist](../docs/harness-versus-guardrail.md). Separate [component smoke records](numbers.md) cover benign Model Armor screening, a fixed-text Gemini Agent Platform response, and a bounded host-side path that screened the actual prompt and model output. Antigravity headless execution, hosted Agent Runtime and this workflow remain unverified. The templates are not a provisioned factory, a production security boundary or evidence of an approved release.
 
 ## Who owns what?
 

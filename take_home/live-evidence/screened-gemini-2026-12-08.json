@@ -1,0 +1,21 @@
+{
+  "mode": "live_component_smoke",
+  "date": "2026-12-08",
+  "services": ["Model Armor", "Gemini Enterprise Agent Platform"],
+  "model": "gemini-3.5-flash-lite",
+  "scope": "one fixed benign prompt/model/response path; host-side explicit clean-verdict checks",
+  "prompt_screen": {"explicit_clean": true, "client_elapsed_ms": 537},
+  "model_request": {"client_elapsed_ms": 1204, "input_tokens": 6, "output_tokens": 3, "total_tokens": 9, "bounded_fixed_output_match": true},
+  "response_screen": {"explicit_clean": true, "client_elapsed_ms": 563},
+  "accepted": true,
+  "timing_scope": "one client-side measurement per stage, includes local SDK or CLI overhead and network; not a latency distribution",
+  "cleanup": "disposable screening template deletion acknowledged and absence confirmed",
+  "cost": {"reserved_usd": 0.01, "actual_billed_cost_verified": false},
+  "floor_settings_changed": false,
+  "developer_api_key_forwarded": false,
+  "agent_tools_used": false,
+  "headless_antigravity_verified": false,
+  "hosted_agent_runtime_verified": false,
+  "full_cloud_workflow_verified": false,
+  "provenance": "operator-observed bounded standalone component path; no raw input/output, identifiers or private endpoints in this record"
+}

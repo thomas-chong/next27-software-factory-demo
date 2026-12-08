@@ -43,3 +43,21 @@ class ComponentEvidenceTests(unittest.TestCase):
                                cost["list_estimate_usd"], places=12)
         self.assertIs(cost["actual_billed_cost_verified"], False)
         self.assertIn(f'{record["client_elapsed_ms"]:,} ms', (ROOT / "numbers.md").read_text())
+
+    def test_explicit_screened_model_path_stays_bounded(self):
+        record = json.loads((ROOT / "live-evidence/screened-gemini-2026-12-08.json").read_text())
+        self.assertEqual(record["mode"], "live_component_smoke")
+        self.assertIs(record["prompt_screen"]["explicit_clean"], True)
+        self.assertIs(record["response_screen"]["explicit_clean"], True)
+        self.assertIs(record["accepted"], True)
+        request = record["model_request"]
+        self.assertIs(request["bounded_fixed_output_match"], True)
+        self.assertEqual(request["input_tokens"] + request["output_tokens"], request["total_tokens"])
+        for key in ("floor_settings_changed", "developer_api_key_forwarded", "agent_tools_used",
+                    "headless_antigravity_verified", "hosted_agent_runtime_verified", "full_cloud_workflow_verified"):
+            self.assertIs(record[key], False)
+        self.assertIn("absence confirmed", record["cleanup"])
+        self.assertIs(record["cost"]["actual_billed_cost_verified"], False)
+        ledger = (ROOT / "numbers.md").read_text()
+        for stage in ("prompt_screen", "model_request", "response_screen"):
+            self.assertIn(f'{record[stage]["client_elapsed_ms"]:,} ms', ledger)
