@@ -9,4 +9,13 @@ The [redacted Model Armor smoke result](live-evidence/model-armor-2026-12-08.jso
 | A-C3 | Disposable template deleted and absence confirmed | Same file, `cleanup`. No persistent demo template remains. No project floor setting was changed. |
 | A-C4 | USD 0.01 reserved, actual billed cost unknown | Same file, `cost`. Conservative planning allowance for two short text requests; [public Model Armor pricing](https://cloud.google.com/security/products/model-armor) is token-based. Not a bill. |
 
-Both calls screened the same benign fixed text. They did not test detection coverage on attack inputs, automatic authorization, or integration with Antigravity, ADK or the release gate. Full cloud orchestration remains planned.
+Both calls screened the same benign fixed text. They did not test detection coverage on attack inputs, automatic authorization, or integration with Antigravity, ADK or the release gate.
+
+## Gemini Agent Platform component smoke
+
+| ID | Observation | Source and boundary |
+|---|---|---|
+| A-C7 | `gemini-3.5-flash-lite` returned the expected fixed benign text; client elapsed 1,252 ms | [gemini-2026-12-08.json](live-evidence/gemini-2026-12-08.json). One standalone tool-free request; not a latency distribution. |
+| A-C8 | 6 input, 3 output, 9 total tokens; estimated USD 0.0000093 at list rates | Same file, `usage` and `cost`; [published model pricing](https://cloud.google.com/model-garden/pricing). Actual bill not verified. |
+
+The standalone Gemini call did not use the Antigravity CLI or an integrated screening boundary. Full cloud orchestration remains planned.

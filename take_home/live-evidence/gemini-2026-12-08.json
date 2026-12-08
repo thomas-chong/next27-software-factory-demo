@@ -1,0 +1,18 @@
+{
+  "mode": "live_component_smoke",
+  "date": "2026-12-08",
+  "service": "Gemini Enterprise Agent Platform",
+  "model": "gemini-3.5-flash-lite",
+  "location_class": "global",
+  "request_scope": "one fixed benign display-text response, no tools",
+  "fixed_output_match": true,
+  "client_elapsed_ms": 1252,
+  "usage": {"input_tokens": 6, "output_tokens": 3, "total_tokens": 9, "thinking_tokens": null},
+  "timing_scope": "single client-observed SDK request, not a latency distribution",
+  "cost": {"input_usd_per_million_tokens": 0.30, "output_usd_per_million_tokens": 2.50, "list_estimate_usd": 0.0000093, "actual_billed_cost_verified": false},
+  "developer_api_key_forwarded": false,
+  "headless_antigravity_verified": false,
+  "integrated_screening_verified": false,
+  "full_cloud_workflow_verified": false,
+  "provenance": "operator-observed benign SDK response and usage counters; no raw response, resource identifiers or private endpoints retained"
+}
